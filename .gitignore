@@ -1,13 +1,17 @@
 # Build outputs
-Build/
+build/
+cmake-build-*/
 
-# IDE-specific files (STM32CubeIDE)
-*.project
-*.cproject
-.settings/
-
-# Temporary files
-*.o
-*.d
-*.bak
+# IDE-specific files
+.idea/
+.vscode/
 *.swp
+*.swo
+
+# STM32CubeMX
+*.ioc.bak
+*.mxproject.bak
+
+# Platform-specific files
+Thumbs.db
+.DS_Store

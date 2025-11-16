@@ -1,0 +1,34 @@
+name: Build and Test
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+
+      - name: Install CMake
+        run: sudo apt-get install cmake
+
+      - name: Build STM32 Firmware
+        run: |
+          mkdir -p build/stm32
+          cd build/stm32
+          cmake ../../firmware/stm32
+          make
+
+      - name: Build Pico Firmware
+        run: |
+          mkdir -p build/pico
+          cd build/pico
+          cmake ../../firmware/pico
+          make
+
+      - name: Run Unit Tests
+        run: |
+          mkdir -p build/tests
+          cd build/tests
+          cmake ../../tests
+          make
+          ctest --output-on-failure
