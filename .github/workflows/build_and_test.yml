@@ -3,32 +3,66 @@ name: Build and Test
 on: [push, pull_request]
 
 jobs:
-  build:
+  build-stm32:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-
-      - name: Install CMake
-        run: sudo apt-get install cmake
-
+      - uses: actions/checkout@v3
+      
+      - name: Install ARM Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-none-eabi binutils-arm-none-eabi cmake
+      
       - name: Build STM32 Firmware
         run: |
           mkdir -p build/stm32
           cd build/stm32
-          cmake ../../firmware/stm32
+          cmake -DCMAKE_BUILD_TYPE=Release ../../firmware/stm32
           make
+      
+      - name: Upload STM32 Artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: stm32-firmware
+          path: |
+            build/stm32/*.hex
+            build/stm32/*.bin
 
-      - name: Build Pico Firmware
+  build-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Install Dependencies
         run: |
-          mkdir -p build/pico
-          cd build/pico
-          cmake ../../firmware/pico
-          make
-
-      - name: Run Unit Tests
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc g++
+      
+      - name: Build and Run Tests
         run: |
           mkdir -p build/tests
           cd build/tests
           cmake ../../tests
           make
-          ctest --output-on-failure
+          ctest --output-on-failure --verbose
+
+  build-pico:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Install Pico SDK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential
+          git clone https://github.com/raspberrypi/pico-sdk.git --depth 1
+          cd pico-sdk
+          git submodule update --init
+      
+      - name: Build Pico Firmware
+        run: |
+          export PICO_SDK_PATH=${{ github.workspace }}/pico-sdk
+          mkdir -p build/pico
+          cd build/pico
+          cmake ../../firmware/pico
+          make

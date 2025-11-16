@@ -1,17 +1,39 @@
 # Build outputs
 build/
 cmake-build-*/
+*.elf
+*.hex
+*.bin
+*.map
+*.o
+*.d
 
-# IDE-specific files
+# IDE-specific
 .idea/
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
 *.swp
 *.swo
+*~
 
 # STM32CubeMX
 *.ioc.bak
 *.mxproject.bak
+.mxproject
 
-# Platform-specific files
+# Pico SDK
+pico-sdk/
+
+# OS specific
 Thumbs.db
 .DS_Store
+
+# Logs
+*.log
+
+# Python cache (if using Python scripts)
+__pycache__/
+*.pyc
